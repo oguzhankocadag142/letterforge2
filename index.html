@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LetterForge — AI Career Documents</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--ink:#0f0e0d;--cream:#f5f0e8;--gold:#c9a84c;--rust:#b5451b;--paper:#faf7f2}
+  body{background:var(--cream);font-family:'DM Sans',sans-serif;min-height:100vh}
+  .header{padding:28px 40px 0;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--ink)}
+  .logo span{color:var(--gold)}
+  .badge{background:var(--ink);color:var(--gold);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:2px}
+  .hero{text-align:center;padding:40px 24px 32px}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,56px);font-weight:900;color:var(--ink);line-height:1.05;margin-bottom:12px}
+  .hero h1 em{font-style:italic;color:var(--gold)}
+  .hero p{font-size:15px;color:#5a5650;max-width:440px;margin:0 auto;line-height:1.6}
+  .card{max-width:660px;margin:0 auto 60px;background:var(--paper);border:1px solid #e0d9cf;border-radius:4px;padding:36px;box-shadow:0 4px 32px rgba(15,14,13,0.1);position:relative}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--rust));border-radius:4px 4px 0 0}
+  .slabel{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:span 2}
+  label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#7a746b}
+  input,textarea{font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);border:1.5px solid #d4cfc7;border-radius:3px;padding:11px 13px;outline:none;width:100%;transition:border-color .2s}
+  input:focus,textarea:focus{border-color:var(--gold)}
+  textarea{min-height:100px;resize:vertical}
+  .doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+  .doc-card{padding:14px 16px;border:2px solid #d4cfc7;border-radius:3px;cursor:pointer;transition:all .2s;background:var(--cream)}
+  .doc-card:hover{border-color:var(--gold)}
+  .doc-card.sel{border-color:var(--gold);background:rgba(201,168,76,0.07)}
+  .doc-icon{font-size:22px;margin-bottom:4px}
+  .doc-name{font-size:13px;font-weight:600;color:var(--ink)}
+  .doc-desc{font-size:11px;color:#7a746b}
+  .tones{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .tone{padding:6px 13px;border:1.5px solid #d4cfc7;border-radius:2px;background:transparent;cursor:pointer;font-size:12px;font-weight:500;color:#7a746b;font-family:'DM Sans',sans-serif;transition:all .2s}
+  .tone.sel{border-color:var(--gold);background:rgba(201,168,76,0.1);color:var(--ink)}
+  .actions{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid #e0d9cf}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:12px 24px;border:none;border-radius:3px;cursor:pointer;transition:all .2s}
+  .btn-dark{background:var(--ink);color:var(--gold)}
+  .btn-dark:hover{background:#222;transform:translateY(-1px)}
+  .btn-dark:disabled{background:#b0aa9f;color:#e0d9cf;cursor:not-allowed;transform:none}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid #d4cfc7}
+  .btn-ghost:hover{border-color:var(--ink)}
+  .btn-gold{background:var(--gold);color:var(--ink)}
+  .btn-gold:hover{background:#b8952e}
+  .loading{text-align:center;padding:50px 20px}
+  .spinner{width:44px;height:44px;border:3px solid #e0d9cf;border-top-color:var(--gold);border-radius:50%;animation:spin .9s linear infinite;margin:0 auto 20px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading h3{font-family:'Playfair Display',serif;font-size:18px;color:var(--ink);margin-bottom:6px}
+  .loading p{font-size:13px;color:#7a746b}
+  .result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .result-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--ink)}
+  .copy-btn{font-size:12px;font-weight:600;padding:7px 14px;background:var(--ink);color:var(--gold);border:none;border-radius:2px;cursor:pointer}
+  .result-box{background:#fff;border:1px solid #e0d9cf;border-radius:3px;padding:28px;font-size:14px;line-height:1.85;color:#2a2825;white-space:pre-wrap;max-height:440px;overflow-y:auto}
+  .score{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.25);border-radius:3px}
+  .score-num{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold)}
+  .score-text{font-size:13px;color:#5a5650;flex:1}
+  .err{background:rgba(181,69,27,0.06);border:1px solid rgba(181,69,27,0.2);border-radius:3px;padding:14px 18px;color:var(--rust);font-size:13px;margin-top:14px}
+  .tip{display:flex;gap:8px;padding:11px 14px;background:rgba(15,14,13,0.03);border-radius:3px;margin-bottom:16px;font-size:13px;color:#5a5650}
+  .steps{display:flex;max-width:400px;margin:0 auto 32px;padding:0 24px}
+  .si{display:flex;align-items:center;flex:1}
+  .sd{width:28px;height:28px;border-radius:50%;border:2px solid #d4cfc7;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#b0aa9f;background:var(--cream);flex-shrink:0;transition:all .3s}
+  .sd.act{border-color:var(--gold);background:var(--gold);color:var(--ink)}
+  .sd.don{border-color:var(--ink);background:var(--ink);color:var(--cream)}
+  .sl{flex:1;height:2px;background:#d4cfc7}
+  .sl.don{background:var(--ink)}
+  @media(max-width:600px){.card{padding:22px 16px;margin:0 12px 60px}.grid{grid-template-columns:1fr}.field.full{grid-column:span 1}.doc-grid{grid-template-columns:1fr}.header{padding:18px 18px 0}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Letter<span>Forge</span></div>
+  <div class="badge">AI Powered</div>
+</div>
+
+<div class="hero">
+  <h1>Land your next<br><em>dream job</em></h1>
+  <p>Professional cover letters, resume summaries & outreach emails — tailored to any role in seconds.</p>
+</div>
+
+<div class="steps" id="stepsEl"></div>
+
+<div class="card" id="cardEl"></div>
+
+<script>
+const DOCS=[
+  {id:'cover_letter',icon:'✉️',name:'Cover Letter',desc:'Tailored letter for a specific job'},
+  {id:'resume_summary',icon:'📄',name:'Resume Summary',desc:'Professional profile statement'},
+  {id:'linkedin_about',icon:'💼',name:'LinkedIn About',desc:'Compelling LinkedIn bio'},
+  {id:'cold_email',icon:'🚀',name:'Cold Outreach',desc:'Email to recruiter or company'}
+];
+const TONES=['Professional','Enthusiastic','Confident','Warm & Personable','Direct & Concise'];
+const STEPS=['Document','Your Info','Job Details','Result'];
+
+let step=0, docType='cover_letter', tone='Professional', result='', score=null, error='';
+let form={name:'',role:'',experience:'',skills:'',achievement:'',company:'',jobTitle:'',jobDesc:'',whyCompany:''};
+
+function $(id){return document.getElementById(id)}
+
+function renderSteps(){
+  $('stepsEl').innerHTML=STEPS.map((s,i)=>`
+    <div class="si">
+      <div class="sd ${i<step?'don':i===step?'act':''}">${i<step?'✓':i+1}</div>
+      ${i<STEPS.length-1?`<div class="sl ${i<step?'don':''}"></div>`:''}
+    </div>`).join('');
+}
+
+function val(id){return $(id)?$(id).value:''}
+
+function buildPrompt(){
+  const label=DOCS.find(d=>d.id===docType)?.name;
+  return `You are an expert career coach. Write a complete, polished ${label} with a ${tone} tone.
+Candidate: ${form.name||'the candidate'}, targeting ${form.role}, ${form.experience} of experience.
+Skills: ${form.skills}. Key achievement: ${form.achievement||'N/A'}.
+Target: ${form.company} — ${form.jobTitle}.
+Job description: ${form.jobDesc||'N/A'}.
+Why this company: ${form.whyCompany||'N/A'}.
+Rules: Write only the final document. Be specific, never use placeholder text.
+After the document add exactly: MATCH_SCORE: [number 1-100]`;
+}
+
+async function generate(){
+  const card=$('cardEl');
+  card.innerHTML=`<div class="loading"><div class="spinner"></div><h3>Crafting your document…</h3><p>Personalising for ${form.company||'your target'}</p></div>`;
+
+  try{
+    const res=await fetch('/.netlify/functions/generate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt:buildPrompt()})
+    });
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Request failed');
+    const text=data.text||'';
+    if(!text)throw new Error('Empty response from AI');
+    const m=text.match(/MATCH_SCORE:\s*(\d+)/);
+    if(m){score=parseInt(m[1]);result=text.replace(/\nMATCH_SCORE:\s*\d+\n?/,'').trim();}
+    else{result=text.trim();}
+    step=3;
+  }catch(e){
+    error=e.message;
+    step=2;
+  }
+  render();
+}
+
+function render(){
+  renderSteps();
+  const card=$('cardEl');
+
+  if(step===0){
+    card.innerHTML=`
+      <span class="slabel">Step 1 — Choose document type</span>
+      <div class="doc-grid">${DOCS.map(d=>`
+        <div class="doc-card ${docType===d.id?'sel':''}" onclick="docType='${d.id}';render()">
+          <div class="doc-icon">${d.icon}</div>
+          <div class="doc-name">${d.name}</div>
+          <div class="doc-desc">${d.desc}</div>
+        </div>`).join('')}</div>
+      <label style="font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#7a746b">Writing Tone</label>
+      <div class="tones">${TONES.map(t=>`<button class="tone ${tone===t?'sel':''}" onclick="tone='${t}';render()">${t}</button>`).join('')}</div>
+      <div class="actions"><div></div><button class="btn btn-dark" onclick="step=1;render()">Continue →</button></div>`;
+  }
+
+  else if(step===1){
+    card.innerHTML=`
+      <span class="slabel">Step 2 — About you</span>
+      <div class="grid">
+        <div class="field"><label>Full Name *</label><input id="f_name" placeholder="e.g. Alex Johnson" value="${form.name}"></div>
+        <div class="field"><label>Target Role *</label><input id="f_role" placeholder="e.g. Senior Product Manager" value="${form.role}"></div>
+        <div class="field"><label>Years of Experience *</label><input id="f_exp" placeholder="e.g. 5 years" value="${form.experience}"></div>
+        <div class="field"><label>Top Skills *</label><input id="f_skills" placeholder="e.g. React, Node.js, AWS" value="${form.skills}"></div>
+        <div class="field full"><label>Best Achievement</label><textarea id="f_ach" placeholder="e.g. Grew revenue by 40% in 12 months...">${form.achievement}</textarea></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="step=0;render()">← Back</button>
+        <button class="btn btn-dark" id="next1btn">Continue →</button>
+      </div>`;
+    $('next1btn').onclick=()=>{
+      form.name=val('f_name');form.role=val('f_role');form.experience=val('f_exp');form.skills=val('f_skills');form.achievement=val('f_ach');
+      if(!form.name||!form.role||!form.experience||!form.skills){alert('Please fill all required fields.');return;}
+      step=2;render();
+    };
+  }
+
+  else if(step===2){
+    card.innerHTML=`
+      <span class="slabel">Step 3 — Job details</span>
+      <div class="tip"><span>💡</span> Paste the actual job description for best results.</div>
+      <div class="grid">
+        <div class="field"><label>Company Name *</label><input id="f_company" placeholder="e.g. Stripe" value="${form.company}"></div>
+        <div class="field"><label>Job Title *</label><input id="f_title" placeholder="e.g. Backend Engineer" value="${form.jobTitle}"></div>
+        <div class="field full"><label>Job Description</label><textarea id="f_jd" placeholder="Paste key responsibilities here...">${form.jobDesc}</textarea></div>
+        <div class="field full"><label>Why this company?</label><input id="f_why" placeholder="e.g. I admire their developer-first approach..." value="${form.whyCompany}"></div>
+      </div>
+      ${error?`<div class="err">⚠️ ${error}</div>`:''}
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="step=1;render()">← Back</button>
+        <button class="btn btn-dark" id="genbtn">✨ Generate</button>
+      </div>`;
+    $('genbtn').onclick=()=>{
+      form.company=val('f_company');form.jobTitle=val('f_title');form.jobDesc=val('f_jd');form.whyCompany=val('f_why');
+      if(!form.company||!form.jobTitle){alert('Please fill company name and job title.');return;}
+      error='';generate();
+    };
+  }
+
+  else if(step===3){
+    const doc=DOCS.find(d=>d.id===docType);
+    card.innerHTML=`
+      <div class="result-head">
+        <div class="result-title">${doc.icon} Your ${doc.name}</div>
+        <button class="copy-btn" id="copybtn">Copy</button>
+      </div>
+      <div class="result-box">${result}</div>
+      ${score?`<div class="score"><span>🎯</span><span class="score-text">AI match score for this role</span><span class="score-num">${score}/100</span></div>`:''}
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="step=2;result='';score=null;render()">← Edit & Retry</button>
+        <button class="btn btn-gold" onclick="step=0;result='';score=null;error='';render()">+ New Document</button>
+      </div>`;
+    $('copybtn').onclick=()=>{navigator.clipboard.writeText(result);$('copybtn').textContent='✓ Copied!';setTimeout(()=>$('copybtn').textContent='Copy',2000)};
+  }
+}
+
+render();
+</script>
+</body>
+</html>
